@@ -6,12 +6,15 @@
   <title>TRIGONOMETRY</title>
   <style>
     :root {
-      --navy: #17233b;
-      --blue: #3f72af;
-      --cyan: #77c5d5;
-      --cream: #f7f3ea;
-      --white: #ffffff;
-      --ink: #1f2937;
+      --navy: #101827;
+      --blue: #60a5fa;
+      --cyan: #67e8f9;
+      --surface: #182235;
+      --surface-soft: #202d42;
+      --white: #f8fafc;
+      --ink: #e5edf7;
+      --muted: #aebbd0;
+      --border: #324158;
     }
 
     * {
@@ -24,8 +27,9 @@
       font-family: Georgia, "Times New Roman", serif;
       color: var(--ink);
       background:
-        radial-gradient(circle at 12% 12%, rgba(119, 197, 213, 0.24), transparent 24rem),
-        linear-gradient(135deg, #fdfbf6 0%, #edf4f5 100%);
+        radial-gradient(circle at 12% 12%, rgba(103, 232, 249, 0.12), transparent 24rem),
+        radial-gradient(circle at 88% 88%, rgba(96, 165, 250, 0.12), transparent 24rem),
+        linear-gradient(135deg, #0b1120 0%, #172033 100%);
       display: grid;
       place-items: center;
       padding: 32px 16px;
@@ -33,18 +37,19 @@
 
     .card {
       width: min(760px, 100%);
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(24, 34, 53, 0.96);
       border-radius: 24px;
-      box-shadow: 0 18px 50px rgba(23, 35, 59, 0.14);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
       overflow: hidden;
-      border: 1px solid rgba(23, 35, 59, 0.08);
+      border: 1px solid rgba(103, 232, 249, 0.12);
     }
 
     header {
-      background: var(--navy);
+      background: linear-gradient(135deg, #101827, #1b2940);
       color: var(--white);
       text-align: center;
       padding: 30px 20px 24px;
+      border-bottom: 1px solid var(--border);
     }
 
     h1 {
@@ -55,7 +60,7 @@
 
     header p {
       margin: 8px 0 0;
-      color: #cfe4ea;
+      color: var(--muted);
       font-size: 1.05rem;
     }
 
@@ -65,7 +70,7 @@
 
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid #dfe6e8;
+      border: 1px solid var(--border);
       border-radius: 14px;
     }
 
@@ -79,12 +84,12 @@
     td {
       padding: 16px 12px;
       text-align: center;
-      border-bottom: 1px solid #e6ebec;
+      border-bottom: 1px solid var(--border);
     }
 
     th {
-      background: #edf5f6;
-      color: var(--navy);
+      background: #263650;
+      color: var(--white);
       font-weight: 700;
     }
 
@@ -99,7 +104,7 @@
 
     tbody tr:hover,
     tbody tr.active {
-      background: #eef8fa;
+      background: var(--surface-soft);
     }
 
     tbody tr.active {
@@ -107,7 +112,7 @@
     }
 
     .undefined {
-      color: #a33a3a;
+      color: #f87171;
       font-style: italic;
     }
 
@@ -131,9 +136,9 @@
     }
 
     button {
-      border: 1px solid #b9cdd1;
-      background: var(--white);
-      color: var(--navy);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
       border-radius: 999px;
       padding: 9px 14px;
       font-family: inherit;
@@ -170,7 +175,7 @@
   <main class="card">
     <header>
       <h1>TRIGONOMETRY</h1>
-      <p>Common trigonometric values</p>
+      <p>Common trigonometric values in degrees</p>
     </header>
 
     <div class="content">
@@ -178,7 +183,7 @@
         <table>
           <thead>
             <tr>
-              <th>Angle θ</th>
+              <th>Angle θ (degrees)</th>
               <th>sin θ</th>
               <th>cos θ</th>
               <th>tan θ</th>
@@ -220,7 +225,7 @@
       </div>
 
       <div class="selector" aria-label="Select an angle">
-        <strong id="selection">Select an angle</strong>
+        <strong id="selection">Select an angle in degrees</strong>
         <div class="angles">
           <button type="button" data-angle="0">0°</button>
           <button type="button" data-angle="30">30°</button>
