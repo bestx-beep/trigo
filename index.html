@@ -262,9 +262,6 @@
       </div>
 
       <div class="selector" aria-label="Enter a degree and choose a style">
-        <div>
-          <strong id="selection">Enter degrees (0°-90°)</strong>
-        </div>
         <div class="angles">
           <input id="degreeInput" type="number" min="0" max="90" value="0" aria-label="Degree angle">
           <button type="button" id="darkStyle" class="active">Dark</button>
@@ -276,7 +273,6 @@
 
   <script>
     const tbody = document.querySelector("tbody");
-    const selection = document.getElementById("selection");
     const degreeInput = document.getElementById("degreeInput");
     const darkStyle = document.getElementById("darkStyle");
     const brightStyle = document.getElementById("brightStyle");
@@ -320,10 +316,6 @@
 
       const row = rows.find(item => item.dataset.angle === angle);
       if (!row) return;
-
-      const cells = [...row.querySelectorAll("td")];
-      selection.textContent =
-        `${cells[0].textContent} — sin ${cells[1].textContent}, cos ${cells[2].textContent}, tan ${cells[3].textContent}`;
 
       row.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
