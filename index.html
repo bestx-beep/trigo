@@ -35,6 +35,14 @@
       padding: 32px 16px;
     }
 
+    body.bright {
+      color: #1f2937;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.18), transparent 24rem),
+        radial-gradient(circle at 88% 88%, rgba(59, 130, 246, 0.12), transparent 24rem),
+        linear-gradient(135deg, #f8fafc 0%, #dbeafe 100%);
+    }
+
     .card {
       width: min(760px, 100%);
       background: rgba(24, 34, 53, 0.96);
@@ -44,12 +52,27 @@
       border: 1px solid rgba(103, 232, 249, 0.12);
     }
 
+    body.bright .card {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #bfdbfe;
+      box-shadow: 0 18px 50px rgba(30, 64, 175, 0.16);
+    }
+
     header {
       background: linear-gradient(135deg, #101827, #1b2940);
       color: var(--white);
       text-align: center;
       padding: 30px 20px 24px;
       border-bottom: 1px solid var(--border);
+    }
+
+    body.bright header {
+      background: linear-gradient(135deg, #1d4ed8, #38bdf8);
+      border-bottom-color: #93c5fd;
+    }
+
+    body.bright header p {
+      color: #eaf6ff;
     }
 
     h1 {
@@ -101,6 +124,15 @@
       font-weight: 700;
     }
 
+    body.bright th {
+      background: #dbeafe;
+      color: #1e3a5f;
+    }
+
+    body.bright td {
+      border-bottom-color: #dbe5ef;
+    }
+
     tbody tr:last-child td {
       border-bottom: 0;
     }
@@ -117,6 +149,15 @@
 
     tbody tr.active {
       box-shadow: inset 4px 0 var(--cyan);
+    }
+
+    body.bright tbody tr:hover,
+    body.bright tbody tr.active {
+      background: #eff6ff;
+    }
+
+    body.bright tbody tr.active {
+      box-shadow: inset 4px 0 #2563eb;
     }
 
     .undefined {
@@ -143,9 +184,22 @@
       flex-wrap: wrap;
     }
 
-    input[type="range"] {
-      width: 160px;
-      accent-color: var(--blue);
+    #degreeInput {
+      width: 120px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    body.bright #degreeInput {
+      background: #ffffff;
+      color: #1f2937;
+      border-color: #93b4d3;
     }
 
     button {
@@ -207,9 +261,15 @@
         </table>
       </div>
 
-      <div class="selector" aria-label="Select an angle">
-        <strong id="selection">Select an angle in degrees</strong>
-        <input id="angleRange" type="range" min="0" max="90" value="0" aria-label="Choose an angle">
+      <div class="selector" aria-label="Enter a degree and choose a style">
+        <div>
+          <strong id="selection">Enter degrees (0°-90°)</strong>
+        </div>
+        <div class="angles">
+          <input id="degreeInput" type="number" min="0" max="90" value="0" aria-label="Degree angle">
+          <button type="button" id="darkStyle" class="active">Dark</button>
+          <button type="button" id="brightStyle">Bright</button>
+        </div>
       </div>
     </div>
   </main>
@@ -217,7 +277,9 @@
   <script>
     const tbody = document.querySelector("tbody");
     const selection = document.getElementById("selection");
-    const angleRange = document.getElementById("angleRange");
+    const degreeInput = document.getElementById("degreeInput");
+    const darkStyle = document.getElementById("darkStyle");
+    const brightStyle = document.getElementById("brightStyle");
 
     const exactValues = {
       0: ["0", "1", "0"],
@@ -252,7 +314,9 @@
     function selectAngle(angle) {
       const rows = [...document.querySelectorAll("tbody tr")];
       rows.forEach(row => row.classList.toggle("active", row.dataset.angle === angle));
-      angleRange.value = angle;
+      if (document.activeElement !== degreeInput) {
+        degreeInput.value = angle;
+      }
 
       const row = rows.find(item => item.dataset.angle === angle);
       if (!row) return;
@@ -264,7 +328,27 @@
       row.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
-    angleRange.addEventListener("input", () => selectAngle(Number(angleRange.value)));
+    degreeInput.addEventListener("input", () => {
+      const angle = Number(degreeInput.value);
+      if (Number.isInteger(angle) && angle >= 0 && angle <= 90) {
+        selectAngle(angle);
+      }
+    });
+
+    function setStyle(bright) {
+      document.body.classList.toggle("bright", bright);
+      darkStyle.classList.toggle("active", !bright);
+      brightStyle.classList.toggle("active", bright);
+      localStorage.setItem("trigoStyle", bright ? "bright" : "dark");
+    }
+
+    darkStyle.addEventListener("click", () => setStyle(false));
+    brightStyle.addEventListener("click", () => setStyle(true));
+
+    if (localStorage.getItem("trigoStyle") === "bright") {
+      setStyle(true);
+    }
+
     selectAngle(0);
   </script>
 </body>
