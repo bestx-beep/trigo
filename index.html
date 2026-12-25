@@ -507,19 +507,12 @@
           try {
             let expression = calculatorExpression
               .replace(/pi/g, "Math.PI")
-              .replace(/sqrt\(/g, "Math.sqrt(")
-              .replace(/sin\(/g, "Math.sin((")
               .replace(/\^/g, "**");
 
-            expression = expression.replace(/Math\.sin\(\(([^()]*)\)/g, "Math.sin($1*Math.PI/180)");
-            expression = expression.replace(/cos\(/g, "Math.cos((")
-              .replace(/Math\.cos\(\(([^()]*)\)/g, "Math.cos($1*Math.PI/180)");
-            expression = expression.replace(/tan\(/g, "Math.tan((")
-              .replace(/Math\.tan\(\(([^()]*)\)/g, "Math.tan($1*Math.PI/180)");
-
-            if (!/^[0-9+\-*/().\s*]+$/.test(expression.replace(/Math\.[A-Z]+/g, ""))) {
-              throw new Error("Invalid expression");
-            }
+            expression = expression.replace(/sqrt\(([^()]*)\)/g, "Math.sqrt($1)");
+            expression = expression.replace(/sin\(([^()]*)\)/g, "Math.sin(($1)*Math.PI/180)");
+            expression = expression.replace(/cos\(([^()]*)\)/g, "Math.cos(($1)*Math.PI/180)");
+            expression = expression.replace(/tan\(([^()]*)\)/g, "Math.tan(($1)*Math.PI/180)");
 
             const result = Function('"use strict"; return (' + expression + ')')();
             if (!Number.isFinite(result)) throw new Error("Invalid result");
