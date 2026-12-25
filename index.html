@@ -44,7 +44,7 @@
     }
 
     .card {
-      width: min(760px, 100%);
+      width: min(980px, 100%);
       background: rgba(24, 34, 53, 0.96);
       border-radius: 24px;
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
@@ -196,6 +196,120 @@
       transition: 160ms ease;
     }
 
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(16, 24, 39, 0.35);
+      padding: 18px;
+    }
+
+    body.bright .panel {
+      background: rgba(239, 246, 255, 0.75);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--cyan);
+    }
+
+    body.bright .panel h2 {
+      color: #1d4ed8;
+    }
+
+    .calculator-display {
+      width: 100%;
+      height: 54px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b1120;
+      color: #ffffff;
+      padding: 10px 12px;
+      font: 700 1.35rem "Arial Black", Arial, sans-serif;
+      text-align: right;
+    }
+
+    body.bright .calculator-display {
+      background: #ffffff;
+      color: #1f2937;
+    }
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .calculator-grid button {
+      min-height: 42px;
+      border-radius: 8px;
+      padding: 6px;
+    }
+
+    .focus-time {
+      text-align: center;
+      font-size: clamp(2.5rem, 10vw, 4.5rem);
+      margin: 6px 0 12px;
+      color: #ffffff;
+    }
+
+    body.bright .focus-time {
+      color: #1e3a5f;
+    }
+
+    .focus-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .month {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+    }
+
+    .month strong {
+      display: block;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    body.bright .month strong {
+      color: #1d4ed8;
+    }
+
+    .celebration {
+      margin-top: 14px;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      color: #fde68a;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.08), rgba(96, 165, 250, 0.12), rgba(250, 204, 21, 0.08));
+    }
+
+    body.bright .celebration {
+      color: #92400e;
+      background: #fef3c7;
+    }
+
     button:hover,
     button.active {
       background: var(--blue);
@@ -217,6 +331,18 @@
       td {
         padding: 13px 8px;
       }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      .calculator-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .year-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
@@ -228,6 +354,11 @@
     </header>
 
     <div class="content">
+      <div class="celebration" id="newYearCelebration">
+        <strong>HAPPY NEW YEAR 2027!</strong>
+        <div id="countdown">Preparing countdown...</div>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -242,6 +373,54 @@
           </tbody>
         </table>
       </div>
+
+      <div class="dashboard">
+        <section class="panel">
+          <h2>Scientific Calculator</h2>
+          <input id="calculatorDisplay" class="calculator-display" value="0" aria-label="Calculator expression" readonly>
+          <div class="calculator-grid">
+            <button type="button" data-value="sin(">sin</button>
+            <button type="button" data-value="cos(">cos</button>
+            <button type="button" data-value="tan(">tan</button>
+            <button type="button" data-value="sqrt(">√</button>
+            <button type="button" data-value="^">^</button>
+            <button type="button" data-value="7">7</button>
+            <button type="button" data-value="8">8</button>
+            <button type="button" data-value="9">9</button>
+            <button type="button" data-value="/">÷</button>
+            <button type="button" data-value="(">(</button>
+            <button type="button" data-value="4">4</button>
+            <button type="button" data-value="5">5</button>
+            <button type="button" data-value="6">6</button>
+            <button type="button" data-value="*">×</button>
+            <button type="button" data-value=")">)</button>
+            <button type="button" data-value="1">1</button>
+            <button type="button" data-value="2">2</button>
+            <button type="button" data-value="3">3</button>
+            <button type="button" data-value="-">−</button>
+            <button type="button" data-action="clear">C</button>
+            <button type="button" data-value="0">0</button>
+            <button type="button" data-value=".">.</button>
+            <button type="button" data-value="pi">π</button>
+            <button type="button" data-value="+">+</button>
+            <button type="button" data-action="equals">=</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Focus Timer</h2>
+          <div id="focusTime" class="focus-time">25:00</div>
+          <div class="focus-actions">
+            <button type="button" id="focusStart">Start</button>
+            <button type="button" id="focusReset">Reset</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>2027 Study Schedule</h2>
+        <div class="year-grid" id="yearSchedule"></div>
+      </section>
 
       <div class="selector" aria-label="Enter a degree and choose a style">
         <div class="angles">
@@ -312,6 +491,131 @@
     }
 
     selectAngle(0);
+
+    const calculatorDisplay = document.getElementById("calculatorDisplay");
+    let calculatorExpression = "";
+
+    document.querySelectorAll("[data-value], [data-action]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (button.dataset.action === "clear") {
+          calculatorExpression = "";
+          calculatorDisplay.value = "0";
+          return;
+        }
+
+        if (button.dataset.action === "equals") {
+          try {
+            let expression = calculatorExpression
+              .replace(/pi/g, "Math.PI")
+              .replace(/sqrt\(/g, "Math.sqrt(")
+              .replace(/sin\(/g, "Math.sin((")
+              .replace(/\^/g, "**");
+
+            expression = expression.replace(/Math\.sin\(\(([^()]*)\)/g, "Math.sin($1*Math.PI/180)");
+            expression = expression.replace(/cos\(/g, "Math.cos((")
+              .replace(/Math\.cos\(\(([^()]*)\)/g, "Math.cos($1*Math.PI/180)");
+            expression = expression.replace(/tan\(/g, "Math.tan((")
+              .replace(/Math\.tan\(\(([^()]*)\)/g, "Math.tan($1*Math.PI/180)");
+
+            if (!/^[0-9+\-*/().\s*]+$/.test(expression.replace(/Math\.[A-Z]+/g, ""))) {
+              throw new Error("Invalid expression");
+            }
+
+            const result = Function('"use strict"; return (' + expression + ')')();
+            if (!Number.isFinite(result)) throw new Error("Invalid result");
+            calculatorExpression = String(Number(result.toPrecision(12)));
+            calculatorDisplay.value = calculatorExpression;
+          } catch (error) {
+            calculatorDisplay.value = "Error";
+            calculatorExpression = "";
+          }
+          return;
+        }
+
+        calculatorExpression += button.dataset.value === "pi" ? "pi" : button.dataset.value;
+        calculatorDisplay.value = calculatorExpression;
+      });
+    });
+
+    let focusSeconds = 25 * 60;
+    let focusInterval = null;
+    const focusTime = document.getElementById("focusTime");
+    const focusStart = document.getElementById("focusStart");
+    const focusReset = document.getElementById("focusReset");
+
+    function updateFocusTime() {
+      const minutes = Math.floor(focusSeconds / 60);
+      const seconds = focusSeconds % 60;
+      focusTime.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    focusStart.addEventListener("click", () => {
+      if (focusInterval) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusStart.textContent = "Start";
+        return;
+      }
+
+      focusStart.textContent = "Pause";
+      focusInterval = setInterval(() => {
+        if (focusSeconds <= 0) {
+          clearInterval(focusInterval);
+          focusInterval = null;
+          focusStart.textContent = "Start";
+          return;
+        }
+        focusSeconds--;
+        updateFocusTime();
+      }, 1000);
+    });
+
+    focusReset.addEventListener("click", () => {
+      clearInterval(focusInterval);
+      focusInterval = null;
+      focusSeconds = 25 * 60;
+      focusStart.textContent = "Start";
+      updateFocusTime();
+    });
+
+    const months = [
+      ["January", "Review basics"],
+      ["February", "Practice angles"],
+      ["March", "Sin and Cos"],
+      ["April", "Graphs"],
+      ["May", "Equation practice"],
+      ["June", "Exam revision"],
+      ["July", "Real-life problems"],
+      ["August", "Trigonometric identities"],
+      ["September", "New term review"],
+      ["October", "Practice tests"],
+      ["November", "Mock exams"],
+      ["December", "Final revision"]
+    ];
+
+    document.getElementById("yearSchedule").innerHTML = months
+      .map(([month, plan]) => `<div class="month"><strong>${month}</strong>${plan}</div>`)
+      .join("");
+
+    function updateCountdown() {
+      const nextYear = new Date("2027-01-01T00:00:00");
+      const difference = nextYear - new Date();
+      const countdown = document.getElementById("countdown");
+
+      if (difference <= 0) {
+        countdown.textContent = "Welcome to 2027!";
+        return;
+      }
+
+      const days = Math.floor(difference / 86400000);
+      const hours = Math.floor((difference % 86400000) / 3600000);
+      const minutes = Math.floor((difference % 3600000) / 60000);
+      const seconds = Math.floor((difference % 60000) / 1000);
+      countdown.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s until New Year`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
   </script>
 </body>
 </html>
