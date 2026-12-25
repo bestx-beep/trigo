@@ -224,36 +224,6 @@
       color: #1d4ed8;
     }
 
-    .calculator-display {
-      width: 100%;
-      height: 54px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #0b1120;
-      color: #ffffff;
-      padding: 10px 12px;
-      font: 700 1.35rem "Arial Black", Arial, sans-serif;
-      text-align: right;
-    }
-
-    body.bright .calculator-display {
-      background: #ffffff;
-      color: #1f2937;
-    }
-
-    .calculator-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-    }
-
-    .calculator-grid button {
-      min-height: 42px;
-      border-radius: 8px;
-      padding: 6px;
-    }
-
     .focus-time {
       text-align: center;
       font-size: clamp(2.5rem, 10vw, 4.5rem);
@@ -336,10 +306,6 @@
         grid-template-columns: 1fr;
       }
 
-      .calculator-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-
       .year-grid {
         grid-template-columns: repeat(2, 1fr);
       }
@@ -375,38 +341,6 @@
       </div>
 
       <div class="dashboard">
-        <section class="panel">
-          <h2>Scientific Calculator</h2>
-          <input id="calculatorDisplay" class="calculator-display" value="0" aria-label="Calculator expression" readonly>
-          <div class="calculator-grid">
-            <button type="button" data-value="sin(">sin</button>
-            <button type="button" data-value="cos(">cos</button>
-            <button type="button" data-value="tan(">tan</button>
-            <button type="button" data-value="sqrt(">√</button>
-            <button type="button" data-value="^">^</button>
-            <button type="button" data-value="7">7</button>
-            <button type="button" data-value="8">8</button>
-            <button type="button" data-value="9">9</button>
-            <button type="button" data-value="/">÷</button>
-            <button type="button" data-value="(">(</button>
-            <button type="button" data-value="4">4</button>
-            <button type="button" data-value="5">5</button>
-            <button type="button" data-value="6">6</button>
-            <button type="button" data-value="*">×</button>
-            <button type="button" data-value=")">)</button>
-            <button type="button" data-value="1">1</button>
-            <button type="button" data-value="2">2</button>
-            <button type="button" data-value="3">3</button>
-            <button type="button" data-value="-">−</button>
-            <button type="button" data-action="clear">C</button>
-            <button type="button" data-value="0">0</button>
-            <button type="button" data-value=".">.</button>
-            <button type="button" data-value="pi">π</button>
-            <button type="button" data-value="+">+</button>
-            <button type="button" data-action="equals">=</button>
-          </div>
-        </section>
-
         <section class="panel">
           <h2>Focus Timer</h2>
           <div id="focusTime" class="focus-time">25:00</div>
@@ -491,44 +425,6 @@
     }
 
     selectAngle(0);
-
-    const calculatorDisplay = document.getElementById("calculatorDisplay");
-    let calculatorExpression = "";
-
-    document.querySelectorAll("[data-value], [data-action]").forEach(button => {
-      button.addEventListener("click", () => {
-        if (button.dataset.action === "clear") {
-          calculatorExpression = "";
-          calculatorDisplay.value = "0";
-          return;
-        }
-
-        if (button.dataset.action === "equals") {
-          try {
-            let expression = calculatorExpression
-              .replace(/pi/g, "Math.PI")
-              .replace(/\^/g, "**");
-
-            expression = expression.replace(/sqrt\(([^()]*)\)/g, "Math.sqrt($1)");
-            expression = expression.replace(/sin\(([^()]*)\)/g, "Math.sin(($1)*Math.PI/180)");
-            expression = expression.replace(/cos\(([^()]*)\)/g, "Math.cos(($1)*Math.PI/180)");
-            expression = expression.replace(/tan\(([^()]*)\)/g, "Math.tan(($1)*Math.PI/180)");
-
-            const result = Function('"use strict"; return (' + expression + ')')();
-            if (!Number.isFinite(result)) throw new Error("Invalid result");
-            calculatorExpression = String(Number(result.toPrecision(12)));
-            calculatorDisplay.value = calculatorExpression;
-          } catch (error) {
-            calculatorDisplay.value = "Error";
-            calculatorExpression = "";
-          }
-          return;
-        }
-
-        calculatorExpression += button.dataset.value === "pi" ? "pi" : button.dataset.value;
-        calculatorDisplay.value = calculatorExpression;
-      });
-    });
 
     let focusSeconds = 25 * 60;
     let focusInterval = null;
