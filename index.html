@@ -31,7 +31,8 @@
 
     #trigonometry,
     #tik-tak,
-    #study-schedule {
+    #study-schedule,
+    #level-up {
       scroll-margin-top: 20px;
     }
 
@@ -262,7 +263,7 @@
 
     .homepage-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin: 18px 0;
     }
@@ -445,6 +446,89 @@
       justify-self: center;
     }
 
+    .level-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .book-card,
+    .daily-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: rgba(16, 24, 39, 0.28);
+    }
+
+    body.bright .book-card,
+    body.bright .daily-card {
+      background: rgba(239, 246, 255, 0.75);
+    }
+
+    .book-card h3,
+    .daily-card h3 {
+      margin: 0 0 10px;
+      color: var(--cyan);
+    }
+
+    body.bright .book-card h3,
+    body.bright .daily-card h3 {
+      color: #1d4ed8;
+    }
+
+    .book-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .book-actions a {
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+    }
+
+    body.bright .book-actions a {
+      color: #1e3a5f;
+      border-color: #93b4d3;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #324158;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-bar span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #38b000, #67e8f9);
+      transition: width 180ms ease;
+    }
+
+    .daily-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .daily-list label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .daily-list input {
+      width: 18px;
+      height: 18px;
+      accent-color: #38b000;
+    }
+
     .celebration {
       margin-top: 14px;
       border: 1px solid rgba(250, 204, 21, 0.45);
@@ -489,6 +573,10 @@
       .homepage-nav {
         grid-template-columns: 1fr;
       }
+
+      .level-layout {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -531,6 +619,7 @@
         <a href="#trigonometry">TRIGONOMETRY</a>
         <a href="#tik-tak">Tik-Tak</a>
         <a href="#study-schedule">Calendar</a>
+        <a href="#level-up">Level Up</a>
       </nav>
 
       <section class="panel" id="trigonometry">
@@ -574,6 +663,43 @@
           <button type="button" class="calendar-button" id="calendarNext" aria-label="Next month">▶</button>
         </div>
         <div class="calendar-grid" id="calendar"></div>
+      </section>
+
+      <section class="panel" id="level-up">
+        <h2>Level Up</h2>
+        <div class="level-layout">
+          <div>
+            <div class="book-card">
+              <h3>8-Sinf CHSB-2</h3>
+              <p>200 Algebra and Geometry test questions.</p>
+              <div class="book-actions">
+                <a href="books/8-sinf-algebra-geometry.pdf" target="_blank" rel="noopener">Open PDF</a>
+                <a href="books/8-sinf-algebra-geometry.pdf" download>Download</a>
+              </div>
+            </div>
+            <div class="book-card" style="margin-top: 16px;">
+              <h3>10-Sinf Physics</h3>
+              <p>Electrodynamics, optics, atomic and nuclear physics.</p>
+              <div class="book-actions">
+                <a href="books/10-sinf-electrodinamika-optika-fizika.pdf" target="_blank" rel="noopener">Open PDF</a>
+                <a href="books/10-sinf-electrodinamika-optika-fizika.pdf" download>Download</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="daily-card">
+            <h3>100X Daily Plan</h3>
+            <p id="dailyProgress">0 of 5 completed — 0%</p>
+            <div class="progress-bar"><span id="progressFill"></span></div>
+            <div class="daily-list">
+              <label><input type="checkbox" data-task="review"> Review 20 trigonometry questions</label>
+              <label><input type="checkbox" data-task="math"> Complete 10 math questions</label>
+              <label><input type="checkbox" data-task="physics"> Complete 10 physics questions</label>
+              <label><input type="checkbox" data-task="timer"> Finish one 25-minute Tik-Tak session</label>
+              <label><input type="checkbox" data-task="summary"> Write a short daily summary</label>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div class="selector" aria-label="Enter a degree and choose a style">
@@ -845,6 +971,35 @@
     });
 
     renderCalendar();
+
+    const dailyBoxes = [...document.querySelectorAll(".daily-list input")];
+    const dailySession = JSON.parse(localStorage.getItem("trigoSession") || "null");
+    const dailyAccountKey = dailySession?.email ? dailySession.email : "guest";
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const dailyStorageKey = `100xPlan:${dailyAccountKey}:${todayKey}`;
+    const savedDailyPlan = JSON.parse(localStorage.getItem(dailyStorageKey) || "{}");
+
+    dailyBoxes.forEach(box => {
+      box.checked = Boolean(savedDailyPlan[box.dataset.task]);
+      box.addEventListener("change", () => {
+        const plan = {};
+        dailyBoxes.forEach(item => {
+          plan[item.dataset.task] = item.checked;
+        });
+        localStorage.setItem(dailyStorageKey, JSON.stringify(plan));
+        updateDailyProgress();
+      });
+    });
+
+    function updateDailyProgress() {
+      const completed = dailyBoxes.filter(box => box.checked).length;
+      const percentage = Math.round((completed / dailyBoxes.length) * 100);
+      document.getElementById("dailyProgress").textContent =
+        `${completed} of ${dailyBoxes.length} completed — ${percentage}%`;
+      document.getElementById("progressFill").style.width = `${percentage}%`;
+    }
+
+    updateDailyProgress();
 
     function updateCountdown() {
       const nextYear = new Date("2027-01-01T00:00:00");
