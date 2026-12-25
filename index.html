@@ -309,28 +309,68 @@
       border-color: #93b4d3;
     }
 
-    .year-grid {
+    .calendar-header {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
-    .month {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+    .calendar-header strong {
+      font-size: 1.25rem;
+    }
+
+    .calendar-button {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .calendar-weekday,
+    .calendar-day {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border-radius: 8px;
+    }
+
+    .calendar-weekday {
+      min-height: 32px;
+      color: var(--cyan);
       font-size: 0.9rem;
     }
 
-    .month strong {
-      display: block;
-      color: var(--cyan);
-      margin-bottom: 4px;
+    body.bright .calendar-weekday {
+      color: #1d4ed8;
     }
 
-    body.bright .month strong {
-      color: #1d4ed8;
+    .calendar-day {
+      border: 1px solid transparent;
+    }
+
+    .calendar-day.outside {
+      color: #7f8ba0;
+      opacity: 0.7;
+    }
+
+    .calendar-day.today {
+      background: #38b000;
+      color: #ffffff;
+      font-weight: 700;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      justify-self: center;
     }
 
     .celebration {
@@ -374,10 +414,6 @@
         grid-template-columns: 1fr;
       }
 
-      .year-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
       .homepage-nav {
         grid-template-columns: 1fr;
       }
@@ -400,7 +436,7 @@
       <nav class="homepage-nav" aria-label="Homepage sections">
         <a href="#trigonometry">TRIGONOMETRY</a>
         <a href="#tik-tak">Tik-Tak</a>
-        <a href="#study-schedule">2027 Study Schedule</a>
+        <a href="#study-schedule">Calendar</a>
       </nav>
 
       <div class="table-wrap" id="trigonometry">
@@ -434,8 +470,13 @@
       </div>
 
       <section class="panel" id="study-schedule">
-        <h2>2027 Study Schedule</h2>
-        <div class="year-grid" id="yearSchedule"></div>
+        <h2>Calendar</h2>
+        <div class="calendar-header">
+          <strong id="calendarTitle"></strong>
+          <button type="button" class="calendar-button" id="calendarPrev" aria-label="Previous month">◀</button>
+          <button type="button" class="calendar-button" id="calendarNext" aria-label="Next month">▶</button>
+        </div>
+        <div class="calendar-grid" id="calendar"></div>
       </section>
 
       <div class="selector" aria-label="Enter a degree and choose a style">
@@ -560,24 +601,50 @@
       updateFocusTime();
     });
 
-    const months = [
-      ["January", "Review basics"],
-      ["February", "Practice angles"],
-      ["March", "Sin and Cos"],
-      ["April", "Graphs"],
-      ["May", "Equation practice"],
-      ["June", "Exam revision"],
-      ["July", "Real-life problems"],
-      ["August", "Trigonometric identities"],
-      ["September", "New term review"],
-      ["October", "Practice tests"],
-      ["November", "Mock exams"],
-      ["December", "Final revision"]
-    ];
+    let calendarDate = new Date(2026, 11, 1);
+    const calendar = document.getElementById("calendar");
+    const calendarTitle = document.getElementById("calendarTitle");
+    const realToday = new Date();
 
-    document.getElementById("yearSchedule").innerHTML = months
-      .map(([month, plan]) => `<div class="month"><strong>${month}</strong>${plan}</div>`)
-      .join("");
+    function renderCalendar() {
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const monthName = new Intl.DateTimeFormat("en", { month: "long" }).format(calendarDate);
+      calendarTitle.textContent = `${monthName} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const mondayFirstOffset = (firstDay.getDay() + 6) % 7;
+      const gridStart = new Date(year, month, 1 - mondayFirstOffset);
+      const weekdays = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+
+      const cells = weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join("");
+      let daysHtml = "";
+
+      for (let index = 0; index < 42; index++) {
+        const date = new Date(gridStart);
+        date.setDate(gridStart.getDate() + index);
+        const outside = date.getMonth() !== month;
+        const today = date.getFullYear() === realToday.getFullYear()
+          && date.getMonth() === realToday.getMonth()
+          && date.getDate() === realToday.getDate();
+
+        daysHtml += `<div class="calendar-day${outside ? " outside" : ""}${today ? " today" : ""}">${date.getDate()}</div>`;
+      }
+
+      calendar.innerHTML = cells + daysHtml;
+    }
+
+    document.getElementById("calendarPrev").addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById("calendarNext").addEventListener("click", () => {
+      calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    renderCalendar();
 
     function updateCountdown() {
       const nextYear = new Date("2027-01-01T00:00:00");
