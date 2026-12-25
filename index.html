@@ -21,6 +21,10 @@
       box-sizing: border-box;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
     }
@@ -60,6 +64,74 @@
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
       overflow: hidden;
       border: 1px solid rgba(103, 232, 249, 0.12);
+    }
+
+    .auth-card {
+      width: min(440px, 100%);
+      background: rgba(24, 34, 53, 0.98);
+      border: 1px solid rgba(103, 232, 249, 0.18);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.38);
+      text-align: center;
+    }
+
+    body.bright .auth-card {
+      background: rgba(255, 255, 255, 0.98);
+      border-color: #bfdbfe;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 8px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .auth-tabs button {
+      width: 100%;
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-form input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 12px;
+      font: 700 1rem "Arial Black", Arial, sans-serif;
+    }
+
+    body.bright .auth-form input {
+      background: #ffffff;
+      color: #1f2937;
+      border-color: #93b4d3;
+    }
+
+    .auth-message {
+      min-height: 20px;
+      color: #f87171;
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+
+    .account-bar {
+      margin: 0 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
     }
 
     body.bright .card {
@@ -421,13 +493,35 @@
   </style>
 </head>
 <body>
-  <main class="card">
+  <section class="auth-card" id="authScreen">
+    <h2>Welcome to TRIGONOMETRY</h2>
+    <p>Sign in to access the website.</p>
+    <div class="auth-tabs">
+      <button type="button" id="loginTab" class="active">Login</button>
+      <button type="button" id="registerTab">Register</button>
+    </div>
+
+    <form class="auth-form" id="authForm">
+      <input id="authName" type="text" placeholder="Name" autocomplete="name" hidden>
+      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
+      <button type="submit" id="authSubmit">Login</button>
+      <div class="auth-message" id="authMessage"></div>
+    </form>
+  </section>
+
+  <main class="card" id="app" hidden>
     <header>
       <h1>TRIGONOMETRY</h1>
       <p>Common trigonometric values in degrees</p>
     </header>
 
     <div class="content">
+      <div class="account-bar">
+        <span id="accountName">Account</span>
+        <button type="button" id="logoutButton">Logout</button>
+      </div>
+
       <div class="celebration" id="newYearCelebration">
         <strong>HAPPY NEW YEAR 2027!</strong>
         <div id="countdown">Preparing countdown...</div>
@@ -439,20 +533,23 @@
         <a href="#study-schedule">Calendar</a>
       </nav>
 
-      <div class="table-wrap" id="trigonometry">
-        <table>
-          <thead>
-            <tr>
-              <th>Angle θ (degrees)</th>
-              <th>sin θ</th>
-              <th>cos θ</th>
-              <th>tan θ</th>
-            </tr>
-          </thead>
-          <tbody>
-          </tbody>
-        </table>
-      </div>
+      <section class="panel" id="trigonometry">
+        <h2>TRIGONOMETRY</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Angle θ (degrees)</th>
+                <th>sin θ</th>
+                <th>cos θ</th>
+                <th>tan θ</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <div class="dashboard">
         <section class="panel" id="tik-tak">
@@ -489,6 +586,109 @@
   </main>
 
   <script>
+    const authScreen = document.getElementById("authScreen");
+    const app = document.getElementById("app");
+    const authForm = document.getElementById("authForm");
+    const authName = document.getElementById("authName");
+    const authEmail = document.getElementById("authEmail");
+    const authPassword = document.getElementById("authPassword");
+    const authSubmit = document.getElementById("authSubmit");
+    const authMessage = document.getElementById("authMessage");
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+    let authMode = "login";
+
+    async function hashPassword(password) {
+      const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+      return [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getAccounts() {
+      return JSON.parse(localStorage.getItem("trigoAccounts") || "[]");
+    }
+
+    function setAuthenticated(account) {
+      localStorage.setItem("trigoSession", JSON.stringify(account));
+      document.getElementById("accountName").textContent = `Signed in: ${account.name || account.email}`;
+      authScreen.hidden = true;
+      app.hidden = false;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const registering = mode === "register";
+      authName.hidden = !registering;
+      authPassword.autocomplete = registering ? "new-password" : "current-password";
+      authSubmit.textContent = registering ? "Create account" : "Login";
+      loginTab.classList.toggle("active", !registering);
+      registerTab.classList.toggle("active", registering);
+      authMessage.textContent = "";
+    }
+
+    loginTab.addEventListener("click", () => setAuthMode("login"));
+    registerTab.addEventListener("click", () => setAuthMode("register"));
+
+    authForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      authMessage.textContent = "";
+
+      const email = authEmail.value.trim().toLowerCase();
+      const password = authPassword.value;
+      const name = authName.value.trim();
+
+      if (!email || !password) {
+        authMessage.textContent = "Please enter your email and password.";
+        return;
+      }
+
+      if (password.length < 6) {
+        authMessage.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+
+      const passwordHash = await hashPassword(password);
+      const accounts = getAccounts();
+
+      if (authMode === "register") {
+        if (!name) {
+          authMessage.textContent = "Please enter your name.";
+          return;
+        }
+        if (accounts.some(account => account.email === email)) {
+          authMessage.textContent = "An account with this email already exists.";
+          return;
+        }
+
+        const account = { name, email, passwordHash };
+        accounts.push(account);
+        localStorage.setItem("trigoAccounts", JSON.stringify(accounts));
+        setAuthenticated(account);
+      } else {
+        const account = accounts.find(item => item.email === email && item.passwordHash === passwordHash);
+        if (!account) {
+          authMessage.textContent = "Email or password is incorrect.";
+          return;
+        }
+        setAuthenticated(account);
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      localStorage.removeItem("trigoSession");
+      app.hidden = true;
+      authScreen.hidden = false;
+      authForm.reset();
+      setAuthMode("login");
+    });
+
+    const savedSession = JSON.parse(localStorage.getItem("trigoSession") || "null");
+    if (savedSession) {
+      setAuthenticated(savedSession);
+    } else {
+      app.hidden = true;
+      authScreen.hidden = false;
+    }
+
     const tbody = document.querySelector("tbody");
     const darkStyle = document.getElementById("darkStyle");
     const brightStyle = document.getElementById("brightStyle");
