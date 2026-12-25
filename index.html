@@ -125,6 +125,33 @@
       font-size: 0.9rem;
     }
 
+    .auth-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .auth-form label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .auth-form label input {
+      margin-top: 6px;
+    }
+
+    .site-rating {
+      margin-top: 14px;
+    }
+
+    .rating-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .account-bar {
       margin: 0 0 18px;
       display: flex;
@@ -590,12 +617,30 @@
     </div>
 
     <form class="auth-form" id="authForm">
-      <input id="authName" type="text" placeholder="Name" autocomplete="name" hidden>
+      <input id="authName" type="text" placeholder="Name" autocomplete="name" value="JAVOXIR" hidden>
+      <div class="auth-row" id="profileFields" hidden>
+        <label>Birthday
+          <input id="authBirthday" type="date" autocomplete="bday">
+        </label>
+        <label>Age
+          <input id="authAge" type="number" min="1" max="120" placeholder="Age">
+        </label>
+      </div>
+      <input id="authLocation" type="text" placeholder="Where are you from?" autocomplete="country-name" hidden>
       <input id="authEmail" type="email" placeholder="Email" autocomplete="email" required>
       <input id="authPassword" type="password" placeholder="Password" autocomplete="current-password" minlength="6" required>
       <button type="submit" id="authSubmit">Login</button>
       <div class="auth-message" id="authMessage"></div>
     </form>
+
+    <div class="site-rating">
+      <small>How do you like Tri T?</small>
+      <div class="rating-actions">
+        <button type="button" id="likeSite" aria-label="Like this site">👍 Like</button>
+        <button type="button" id="dislikeSite" aria-label="Dislike this site">👎 Dislike</button>
+      </div>
+      <div class="auth-message" id="ratingMessage"></div>
+    </div>
   </section>
 
   <main class="card" id="app" hidden>
@@ -716,6 +761,10 @@
     const app = document.getElementById("app");
     const authForm = document.getElementById("authForm");
     const authName = document.getElementById("authName");
+    const authBirthday = document.getElementById("authBirthday");
+    const authAge = document.getElementById("authAge");
+    const authLocation = document.getElementById("authLocation");
+    const profileFields = document.getElementById("profileFields");
     const authEmail = document.getElementById("authEmail");
     const authPassword = document.getElementById("authPassword");
     const authSubmit = document.getElementById("authSubmit");
@@ -735,7 +784,8 @@
 
     function setAuthenticated(account) {
       localStorage.setItem("trigoSession", JSON.stringify(account));
-      document.getElementById("accountName").textContent = `Signed in: ${account.name || account.email}`;
+      const profile = [account.name || account.email, account.age ? `Age ${account.age}` : "", account.location].filter(Boolean).join(" • ");
+      document.getElementById("accountName").textContent = `Signed in: ${profile}`;
       authScreen.hidden = true;
       app.hidden = false;
     }
@@ -744,6 +794,8 @@
       authMode = mode;
       const registering = mode === "register";
       authName.hidden = !registering;
+      authLocation.hidden = !registering;
+      profileFields.hidden = !registering;
       authPassword.autocomplete = registering ? "new-password" : "current-password";
       authSubmit.textContent = registering ? "Create account" : "Login";
       loginTab.classList.toggle("active", !registering);
@@ -754,6 +806,35 @@
     loginTab.addEventListener("click", () => setAuthMode("login"));
     registerTab.addEventListener("click", () => setAuthMode("register"));
 
+    authBirthday.addEventListener("change", () => {
+      if (!authBirthday.value) return;
+      const birthday = new Date(authBirthday.value);
+      const today = new Date();
+      let age = today.getFullYear() - birthday.getFullYear();
+      const monthDifference = today.getMonth() - birthday.getMonth();
+      if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birthday.getDate())) {
+        age--;
+      }
+      authAge.value = age >= 0 ? age : "";
+    });
+
+    const likeSite = document.getElementById("likeSite");
+    const dislikeSite = document.getElementById("dislikeSite");
+    const ratingMessage = document.getElementById("ratingMessage");
+
+    function setSiteRating(rating) {
+      localStorage.setItem("triTRating", rating);
+      likeSite.classList.toggle("active", rating === "like");
+      dislikeSite.classList.toggle("active", rating === "dislike");
+      ratingMessage.textContent = rating === "like" ? "Thanks for liking Tri T!" : "Thanks — we will improve Tri T!";
+    }
+
+    likeSite.addEventListener("click", () => setSiteRating("like"));
+    dislikeSite.addEventListener("click", () => setSiteRating("dislike"));
+
+    const savedRating = localStorage.getItem("triTRating");
+    if (savedRating) setSiteRating(savedRating);
+
     authForm.addEventListener("submit", async event => {
       event.preventDefault();
       authMessage.textContent = "";
@@ -761,6 +842,9 @@
       const email = authEmail.value.trim().toLowerCase();
       const password = authPassword.value;
       const name = authName.value.trim();
+      const birthday = authBirthday.value;
+      const age = Number(authAge.value);
+      const location = authLocation.value.trim();
 
       if (!email || !password) {
         authMessage.textContent = "Please enter your email and password.";
@@ -780,12 +864,16 @@
           authMessage.textContent = "Please enter your name.";
           return;
         }
+        if (!birthday || !age || !location) {
+          authMessage.textContent = "Please enter your birthday, age, and location.";
+          return;
+        }
         if (accounts.some(account => account.email === email)) {
           authMessage.textContent = "An account with this email already exists.";
           return;
         }
 
-        const account = { name, email, passwordHash };
+        const account = { name, email, birthday, age, location, passwordHash };
         accounts.push(account);
         localStorage.setItem("trigoAccounts", JSON.stringify(accounts));
         setAuthenticated(account);
